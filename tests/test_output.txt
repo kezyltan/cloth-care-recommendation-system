@@ -1,0 +1,2 @@
+% PL-Unit: cloth_care ......................... passed 0.012 sec
+% All 25 tests passed

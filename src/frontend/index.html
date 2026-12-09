@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloth Care Recommendation System</title>
+<style>
+  :root{
+    --ink:#1f2a37; --muted:#5b6675; --line:#d9dee5; --bg:#f4f1ea; --card:#fffdf8;
+    --accent:#2f6f8f; --accent-2:#e8f1f5; --ok:#2e7d4f; --warn:#b4570b; --bad:#b3261e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+  header{padding:28px 24px 12px;max-width:1180px;margin:auto}
+  header h1{margin:0;font-size:1.7rem;letter-spacing:-.01em}
+  header p{margin:.3rem 0 0;color:var(--muted)}
+  main{max-width:1180px;margin:auto;padding:12px 24px 48px;display:grid;grid-template-columns:400px 1fr;gap:22px}
+  @media(max-width:900px){main{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  h2{font-size:1rem;margin:0 0 12px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+  label.f{display:block;font-weight:600;font-size:.9rem;margin:14px 0 6px}
+  select{width:100%}
+  select,input[type=number]{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .row{display:flex;gap:8px;margin-bottom:6px;align-items:center}
+  .row select{flex:1}.row input{width:80px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips label{border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:.85rem;cursor:pointer;background:#fff;user-select:none}
+  .chips input{display:none}
+  .chips label:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
+  button{font:inherit;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;background:var(--accent);color:#fff;font-weight:600}
+  button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+  button.small{padding:4px 9px;font-size:.85rem}
+  .actions{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+  .total{font-size:.85rem;color:var(--muted)}
+  .total.bad{color:var(--bad);font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .tile{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
+  .tile .k{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .tile .v{font-weight:700;margin:3px 0}
+  .tile .why{font-size:.85rem;color:var(--muted)}
+  .why::before{content:"because: ";font-style:italic}
+  .section{margin-top:18px}
+  .section h3{font-size:.95rem;margin:0 0 8px}
+  ol,ul{margin:.2rem 0 .2rem 1.2rem;padding:0}
+  .skip{color:var(--muted);font-size:.85rem}
+  .warn{border-left:4px solid var(--warn);background:#fff6ec;padding:8px 12px;border-radius:6px;margin-bottom:6px}
+  .err{border-left:4px solid var(--bad);background:#fdeeee;padding:8px 12px;border-radius:6px;margin-bottom:6px}
+  code.q{display:block;background:#1f2a37;color:#e6edf3;padding:10px 12px;border-radius:8px;font-size:.82rem;overflow-x:auto;white-space:pre-wrap}
+  .empty{color:var(--muted);text-align:center;padding:40px 0}
+  .basket li{margin-bottom:4px}
+  .load{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;margin-bottom:8px}
+  .verdict{border-radius:12px;padding:14px 16px;margin-bottom:14px;color:#fff}
+  .verdict .big{font-size:1.15rem;font-weight:800}
+  .verdict .sub{opacity:.92;font-size:.9rem;margin-top:3px}
+  .v-washing_machine{background:#2e7d4f}.v-kusot{background:#c26a12}.v-dry_clean{background:#b3261e}
+  .guide{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+  @media(max-width:700px){.guide{grid-template-columns:1fr}}
+  .guide h4{margin:0 0 6px;font-size:.85rem;padding:5px 9px;border-radius:6px;color:#fff}
+  .guide button{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:500;padding:5px 9px;margin-bottom:5px;font-size:.88rem}
+  .guide button:hover{border-color:var(--accent)}
+  .tag{display:inline-block;background:var(--accent-2);color:var(--accent);border-radius:999px;padding:1px 9px;font-size:.78rem;font-weight:600;margin-left:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cloth Care Recommendation System</h1>
+  <p>Describe a garment and the SWI-Prolog rule engine tells you how to wash, dry, iron and treat stains, and explains why.</p>
+</header>
+
+<main>
+  <section>
+    <div class="card">
+      <h2>Garment</h2>
+      <label class="f">Type of clothing (Klase sa sinina)</label>
+      <select id="clothing"><option value="">- other / not listed -</option></select>
+
+      <label class="f">Cloth quality / condition (Kalidad sa tela)</label>
+      <select id="quality"></select>
+      <div class="skip" id="qualityDesc" style="margin-top:4px"></div>
+
+      <label class="f">Or load a sample</label>
+      <select id="sample"><option value="">- choose a sample garment -</option></select>
+
+      <label class="f">Fabric composition</label>
+      <div id="fabrics"></div>
+      <div class="row"><button class="ghost small" id="addFabric" type="button">+ add fibre</button>
+        <span class="total" id="total"></span></div>
+
+      <label class="f">Colour</label>
+      <select id="color"></select>
+
+      <label class="f">Soil level</label>
+      <select id="soil"></select>
+
+      <label class="f">Stains</label>
+      <div class="chips" id="stains"></div>
+
+      <label class="f">Garment features</label>
+      <div class="chips" id="features"></div>
+
+      <div class="actions">
+        <button id="recommend" type="button">Get recommendation</button>
+        <button id="addBasket" class="ghost" type="button">Add to laundry basket</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h2>Laundry basket</h2>
+      <ul class="basket" id="basket"><li class="skip">Empty - add garments to sort them into loads.</li></ul>
+      <div class="actions">
+        <button id="sortLoads" type="button">Sort into loads</button>
+        <button id="clearBasket" class="ghost" type="button">Clear</button>
+      </div>
+      <div id="loads" class="section"></div>
+    </div>
+  </section>
+
+  <section>
+  <div class="card" id="result" style="min-height:300px"><div class="empty">Your care recommendation will appear here.</div></div>
+  <div class="card" style="margin-top:18px">
+    <h2>Washing machine or kusot? (Quick guide)</h2>
+    <p class="skip" style="margin-top:0">Typical fabric for each type of clothing. Click one to check it in detail.</p>
+    <div class="guide" id="guide"></div>
+  </div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+let OPTIONS = null, SAMPLES = [], BASKET = [];
+const pretty = s => String(s).replace(/_/g, ' ');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function api(path, body){
+  const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {});
+  if(!r.ok) throw new Error(path + ' failed: ' + r.status);
+  return r.json();
+}
+
+function fabricRow(fabric='cotton', percent=100){
+  const row = document.createElement('div'); row.className = 'row';
+  const sel = document.createElement('select');
+  OPTIONS.fabrics.forEach(f => sel.add(new Option(pretty(f.name), f.name)));
+  sel.value = fabric;
+  const pct = document.createElement('input'); pct.type = 'number'; pct.min = 1; pct.max = 100; pct.value = percent;
+  const del = document.createElement('button'); del.type = 'button'; del.className = 'ghost small'; del.textContent = 'x';
+  del.onclick = () => { row.remove(); updateTotal(); };
+  pct.oninput = updateTotal;
+  row.append(sel, pct, document.createTextNode('%'), del);
+  $('#fabrics').append(row); updateTotal();
+}
+function updateTotal(){
+  const t = [...document.querySelectorAll('#fabrics input')].reduce((a,i) => a + (parseInt(i.value) || 0), 0);
+  $('#total').textContent = 'Total: ' + t + '%';
+  $('#total').className = 'total' + (t === 100 ? '' : ' bad');
+}
+function chips(el, items, name){
+  el.innerHTML = items.map(i => `<label title="${esc(i.description || i.type || '')}"><input type="checkbox" name="${name}" value="${i.name}">${pretty(i.name)}</label>`).join('');
+}
+function readGarment(){
+  return {
+    clothing: $('#clothing').value,
+    quality: $('#quality').value,
+    fabrics: [...document.querySelectorAll('#fabrics .row')].map(r => ({fabric: r.querySelector('select').value, percent: parseInt(r.querySelector('input').value) || 0})),
+    color: $('#color').value, soil: $('#soil').value,
+    stains: [...document.querySelectorAll('input[name=stain]:checked')].map(i => i.value),
+    features: [...document.querySelectorAll('input[name=feature]:checked')].map(i => i.value)
+  };
+}
+function loadGarment(g){
+  $('#fabrics').innerHTML = '';
+  g.fabrics.forEach(f => fabricRow(f.fabric, f.percent));
+  $('#color').value = g.color; $('#soil').value = g.soil;
+  document.querySelectorAll('input[name=stain]').forEach(i => i.checked = g.stains.includes(i.value));
+  document.querySelectorAll('input[name=feature]').forEach(i => i.checked = g.features.includes(i.value));
+}
+function selectClothing(name){
+  const c = OPTIONS.clothing.find(x => x.name === name);
+  $('#clothing').value = name; $('#sample').value = '';
+  if(!c) return;
+  $('#fabrics').innerHTML = '';
+  c.fabrics.forEach(f => fabricRow(f.fabric, f.percent));
+  document.querySelectorAll('input[name=feature]').forEach(i => i.checked = c.features.includes(i.value));
+}
+const describe = g => g.fabrics.map(f => f.percent + '% ' + f.fabric).join(' / ') + ', ' + g.color + (g.quality && g.quality !== 'good' ? ', ' + g.quality : '') + (g.stains.length ? ', ' + g.stains.join(' & ') : '');
+
+function tile(k, d){
+  return `<div class="tile"><div class="k">${k}</div><div class="v">${esc(d.label)}</div><div class="why">${esc(d.reason)}</div></div>`;
+}
+function render(p){
+  let h = '<h2>Recommendation</h2>';
+  if(!p.valid){
+    h += '<h3>Invalid input - no recommendation produced</h3>' + p.errors.map(e => `<div class="err">${esc(e)}</div>`).join('');
+  } else {
+    h += `<div class="verdict v-${p.verdict.code}"><div class="big">${esc(p.verdict.label)}</div><div class="sub">because: ${esc(p.verdict.reason)}</div></div>`;
+    h += `<p class="skip" style="margin-top:0">${p.clothing_label ? `Clothing: <b>${esc(p.clothing_label)}</b> - fabric: ${esc(p.fabrics_used.join(', '))} - ` : ''}Quality: <b>${esc(p.quality.label)}</b></p>`;
+    h += (p.warnings.length ? '<div class="section">' + p.warnings.map(w => `<div class="warn">${esc(w)}</div>`).join('') + '</div>' : '');
+    h += '<div class="grid">' + tile('Wash', p.wash) + tile('Water temperature', p.temperature) + tile('Detergent', p.detergent)
+       + tile('How to kusot (hand wash)', p.kusot)
+       + tile('Bleach', p.bleach) + tile('Drying', p.drying) + tile('Ironing', p.ironing) + '</div>';
+    h += `<div class="section"><h3>Laundry load group <span class="tag">${esc(p.load_group)}</span></h3></div>`;
+    p.stains.forEach(s => {
+      h += `<div class="section"><h3>Stain: ${esc(pretty(s.stain))} <span class="tag">${esc(s.type)}</span></h3><div class="skip">${esc(s.note)}</div>`;
+      h += s.steps.length ? '<ol>' + s.steps.map(x => `<li>${esc(x)}</li>`).join('') + '</ol>' : '<p><b>No safe home treatment.</b></p>';
+      h += s.skipped.map(x => `<div class="skip">${esc(x)}</div>`).join('') + '</div>';
+    });
+    if(p.tips.length) h += '<div class="section"><h3>Tips</h3><ul>' + p.tips.map(t => `<li>${esc(t)}</li>`).join('') + '</ul></div>';
+  }
+  h += `<div class="section"><h3>Equivalent Prolog query</h3><code class="q">?- ${esc(p.query)}</code></div>`;
+  $('#result').innerHTML = h;
+}
+function renderBasket(){
+  $('#basket').innerHTML = BASKET.length ? BASKET.map((b,i) => `<li><b>${esc(b.name)}</b> - ${esc(describe(b))}</li>`).join('')
+    : '<li class="skip">Empty - add garments to sort them into loads.</li>';
+}
+
+async function init(){
+  OPTIONS = await api('/api/options');
+  SAMPLES = await api('/api/samples');
+  OPTIONS.colors.forEach(c => $('#color').add(new Option(pretty(c.name) + ' - ' + c.description, c.name)));
+  OPTIONS.soils.forEach(s => $('#soil').add(new Option(pretty(s.name) + ' - ' + s.description, s.name)));
+  $('#soil').value = 'normal';
+  chips($('#stains'), OPTIONS.stains, 'stain');
+  chips($('#features'), OPTIONS.features, 'feature');
+  SAMPLES.forEach(s => $('#sample').add(new Option(s.description, s.id)));
+  OPTIONS.clothing.forEach(c => $('#clothing').add(new Option(c.label, c.name)));
+  OPTIONS.qualities.forEach(q => $('#quality').add(new Option(q.label, q.name)));
+  $('#quality').value = 'good';
+  const showQ = () => { const q = OPTIONS.qualities.find(x => x.name === $('#quality').value); $('#qualityDesc').textContent = q ? q.description : ''; };
+  $('#quality').onchange = showQ; showQ();
+  $('#clothing').onchange = e => selectClothing(e.target.value);
+  const groups = [['washing_machine','Washing machine OK','#2e7d4f'],['kusot','Kusot ra (hand wash)','#c26a12'],['dry_clean','Dry clean only','#b3261e']];
+  $('#guide').innerHTML = groups.map(([v,t,col]) => `<div><h4 style="background:${col}">${t}</h4>` +
+     OPTIONS.clothing.filter(c => c.verdict === v).map(c => `<button type="button" data-c="${c.name}">${esc(c.label)}</button>`).join('') + '</div>').join('');
+  document.querySelectorAll('#guide button').forEach(b => b.onclick = async () => {
+     selectClothing(b.dataset.c); render(await api('/api/recommend', readGarment()));
+     window.scrollTo({top:0, behavior:'smooth'}); });
+  fabricRow();
+  $('#sample').onchange = e => { const s = SAMPLES.find(x => x.id === e.target.value); if(s){ $('#clothing').value = ''; loadGarment(s); } };
+  $('#addFabric').onclick = () => fabricRow('polyester', 0);
+  $('#recommend').onclick = async () => render(await api('/api/recommend', readGarment()));
+  $('#addBasket').onclick = () => {
+    const g = readGarment(); const s = SAMPLES.find(x => x.id === $('#sample').value);
+    g.name = (g.clothing || (s ? s.id : 'item')) + '_' + (BASKET.length + 1);
+    BASKET.push(g); renderBasket();
+  };
+  $('#clearBasket').onclick = () => { BASKET = []; renderBasket(); $('#loads').innerHTML = ''; };
+  $('#sortLoads').onclick = async () => {
+    const r = await api('/api/loads', {garments: BASKET});
+    // groups ending in _wash_alone mean the dye may bleed
+    let h = r.loads.map((l,i) => `<div class="load"><b>Load ${i+1}:</b> ${esc(l.label)}<span class="tag">${esc(pretty(l.color_group))}</span>
+      <div class="skip">${l.temperature === 'none' ? 'No water wash' : l.temperature + ' C'} - ${l.items.map(esc).join(', ')}</div></div>`).join('');
+    h += r.rejected.map(x => `<div class="err"><b>${esc(x.item)}</b> rejected: ${x.errors.map(esc).join('; ')}</div>`).join('');
+    $('#loads').innerHTML = h || '<div class="skip">Basket is empty.</div>';
+  };
+}
+init().catch(e => $('#result').innerHTML = `<div class="err">Could not reach the Prolog server: ${esc(e.message)}</div>`);
+</script>
+</body>
+</html>

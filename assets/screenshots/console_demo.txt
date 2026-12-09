@@ -1,0 +1,286 @@
+
+==============================================
+      CLOTH CARE RECOMMENDATION SYSTEM
+      IT 405 Logic Programming - SWI-Prolog
+==============================================
+
+  1. Get a care recommendation for a garment
+  2. Try a sample garment
+  3. Sort the sample garments into laundry loads
+  4. List known fabrics, stains and features
+  5. Washing machine or kusot? (all clothing types)
+  6. Compare one clothing type across all cloth qualities
+  7. Exit
+Choice > 
+WASHING MACHINE OR KUSOT? (typical fabric of each clothing type)
+
+PWEDE SA WASHING MACHINE
+  T-shirt                     [cotton-100]
+                                cotton needs normal care
+  Polo shirt                  [cotton-60,polyester-40]
+                                Every fibre in the blend allows normal care
+  School/office uniform       [polyester-65,cotton-35]
+                                Every fibre in the blend allows normal care
+  PE uniform / jersey         [polyester-100]
+                                polyester needs normal care
+  Maong / jeans               [denim-98,spandex-2]
+                                Every fibre in the blend allows normal care
+  Shorts                      [cotton-100]
+                                cotton needs normal care
+  Blouse                      [rayon-100]
+                                rayon needs gentle care
+  Dress                       [polyester-100]
+                                polyester needs normal care
+  Gown / party dress          [polyester-100]
+                                Embellishments need a gentle cycle to protect the decorations
+  Sweater / cardigan          [acrylic-100]
+                                acrylic needs gentle care
+  Jacket / hoodie             [cotton-80,polyester-20]
+                                Every fibre in the blend allows normal care
+  Rain jacket / windbreaker   [nylon-100]
+                                nylon needs normal care
+  Underwear / panty / brief   [cotton-95,spandex-5]
+                                Every fibre in the blend allows normal care
+  Socks                       [cotton-80,nylon-20]
+                                Every fibre in the blend allows normal care
+  Baby clothes                [cotton-100]
+                                cotton needs normal care
+  Towel                       [cotton-100]
+                                cotton needs normal care
+  Bedsheet / pillowcase       [cotton-100]
+                                cotton needs normal care
+  Blanket / comforter         [polyester-100]
+                                polyester needs normal care
+
+KUSOT RA (hand wash only)
+  Barong Tagalog              [pina-100]
+                                Feature "delicate_weave": sheer/lace/embroidered fabric snags and tears in a machine
+  Filipiniana / baro't saya   [jusi-100]
+                                Feature "delicate_weave": sheer/lace/embroidered fabric snags and tears in a machine
+  Bra                         [nylon-80,spandex-20]
+                                Feature "underwire": the wire bends and can puncture the drum; moulded cups lose shape
+  Swimsuit                    [nylon-80,spandex-20]
+                                Feature "swimwear": machine agitation and detergent destroy the elastic
+
+DRY CLEAN ONLY
+  Blazer / suit coat          [wool-100]
+                                Lined/structured wool or silk garment: water can shrink the shell and warp the lining
+  Leather jacket / bag        [leather-100]
+                                Contains leather, which must not be washed in water - use a leather specialist
+
+  1. Get a care recommendation for a garment
+  2. Try a sample garment
+  3. Sort the sample garments into laundry loads
+  4. List known fabrics, stains and features
+  5. Washing machine or kusot? (all clothing types)
+  6. Compare one clothing type across all cloth qualities
+  7. Exit
+Choice > 
+  Clothing types: [tshirt,polo_shirt,uniform,pe_uniform,maong,shorts,blouse,dress,gown,barong,filipiniana,sweater,jacket,rain_jacket,blazer,bra,underwear,socks,swimsuit,baby_clothes,towel,bedsheet,blanket,leather_jacket]
+Clothing > 
+T-shirt (typical fabric [cotton-100], light colour, normal soil) - effect of cloth quality:
+
+  QUALITY                             WASH                TEMP          DRYING
+  New (bag-o pa)                      machine_normal      30 C (cold)   tumble_low
+  Good (maayo pa)                     machine_normal      40 C (warm)   tumble_normal
+  Worn (daan na)                      machine_gentle      40 C (warm)   tumble_low
+  Fragile (nipis o marupok na)        hand_wash           30 C (cold)   dry_flat
+  Low-grade fabric (barato nga tela)  machine_gentle      30 C (cold)   tumble_low
+
+  1. Get a care recommendation for a garment
+  2. Try a sample garment
+  3. Sort the sample garments into laundry loads
+  4. List known fabrics, stains and features
+  5. Washing machine or kusot? (all clothing types)
+  6. Compare one clothing type across all cloth qualities
+  7. Exit
+Choice > 
+Describe the garment (end every answer with a period).
+  Clothing types  : [tshirt,polo_shirt,uniform,pe_uniform,maong,shorts,blouse,dress,gown,barong,filipiniana,sweater,jacket,rain_jacket,blazer,bra,underwear,socks,swimsuit,baby_clothes,towel,bedsheet,blanket,leather_jacket]
+  Type other.  if the clothing is not in the list.
+Clothing >   Cloth quality   : [new,good,worn,fragile,low_grade]
+Quality  >   Fabrics example : [cotton-60, polyester-40].
+  Type default.  to use the typical fabric of this clothing.
+Fabrics  >   Colour          : white | light | bright | dark
+Colour   >   Soil level      : light | normal | heavy
+Soil     >   Stains example  : [coffee, grass].  or  [].
+Stains   >   Features (optional) from [knit,lined,embellished,waterproof,underwire,delicate_weave,swimwear,bulky], e.g. [knit]. or [].
+Features > 
+Prolog query: clothing_plan(bra, good, default, white, normal, [], [], Plan).
+----------------------------------------------
+CLOTHING     Bra  (fabric: [80% nylon,20% spandex])
+QUALITY      Good (maayo pa)
+
+>>> Hand wash only - NOT in the washing machine (Kusot ra, dili pwede sa washing machine)
+    because: Feature "underwire": the wire bends and can puncture the drum; moulded cups lose shape
+
+WASH         Hand wash
+             because: Feature "underwire": the wire bends and can puncture the drum; moulded cups lose shape
+HOW TO KUSOT Kusot gently by hand - do not twist or wring (Kusota og hinay, ayaw pugai)
+             because: feature "underwire" loses its shape if twisted
+TEMPERATURE  30 C (cold)
+             because: Limited by: spandex fibre limit (30 C)
+DETERGENT    Regular detergent
+             because: No special requirement
+BLEACH       Oxygen (colour-safe) bleach only
+             because: Only colour-safe oxygen bleach: chlorine would damage the fibre or colour
+DRYING       Do not tumble dry - dry flat on a towel
+             because: feature "underwire" must not go in a dryer; dry flat so it keeps its shape
+IRONING      Iron - low heat
+             because: nylon limits the iron to: low
+LOAD GROUP   whites
+TIPS
+  - Hook the clasps first; never wring - reshape the cups and dry flat
+  - Do not wring or twist; roll in a towel to press out water
+WARNINGS
+  ! Spandex yellows with chlorine bleach - keep to oxygen bleach
+----------------------------------------------
+
+  1. Get a care recommendation for a garment
+  2. Try a sample garment
+  3. Sort the sample garments into laundry loads
+  4. List known fabrics, stains and features
+  5. Washing machine or kusot? (all clothing types)
+  6. Compare one clothing type across all cloth qualities
+  7. Exit
+Choice > 
+Describe the garment (end every answer with a period).
+  Clothing types  : [tshirt,polo_shirt,uniform,pe_uniform,maong,shorts,blouse,dress,gown,barong,filipiniana,sweater,jacket,rain_jacket,blazer,bra,underwear,socks,swimsuit,baby_clothes,towel,bedsheet,blanket,leather_jacket]
+  Type other.  if the clothing is not in the list.
+Clothing >   Cloth quality   : [new,good,worn,fragile,low_grade]
+Quality  >   Fabrics example : [cotton-60, polyester-40].
+  Type default.  to use the typical fabric of this clothing.
+Fabrics  >   Colour          : white | light | bright | dark
+Colour   >   Soil level      : light | normal | heavy
+Soil     >   Stains example  : [coffee, grass].  or  [].
+Stains   >   Features (optional) from [knit,lined,embellished,waterproof,underwire,delicate_weave,swimwear,bulky], e.g. [knit]. or [].
+Features > 
+Prolog query: clothing_plan(tshirt, fragile, default, light, normal, [blood], [], Plan).
+----------------------------------------------
+CLOTHING     T-shirt  (fabric: [100% cotton])
+QUALITY      Fragile (nipis o marupok na)
+
+>>> Hand wash only - NOT in the washing machine (Kusot ra, dili pwede sa washing machine)
+    because: Cloth quality "fragile": thin or damaged fabric tears in a washing machine
+
+WASH         Hand wash
+             because: Cloth quality "fragile": thin or damaged fabric tears in a washing machine
+HOW TO KUSOT Soak and gently squeeze only - do not rub or brush (Ihumol ug pislita lang, ayaw kusota og kusog)
+             because: fragile (thin/old) fabric tears when rubbed
+TEMPERATURE  30 C (cold)
+             because: Limited by: protein stain (hot water would set it); fragile cloth quality (30 C)
+DETERGENT    Biological (enzyme) detergent
+             because: Enzymes break down the protein stain and the fabric is not a protein fibre
+BLEACH       Do not bleach
+             because: Do not bleach: fragile fabric would tear or develop holes
+DRYING       Do not tumble dry - dry flat on a towel
+             because: cotton allows dryer setting: normal; fragile cloth quality limits the dryer to: none; dry flat so it keeps its shape
+IRONING      Iron - low heat
+             because: fragile cloth quality limits the iron to: low
+LOAD GROUP   lights
+STAIN: blood (protein)
+  Protein stains set with heat - always treat with COLD water first
+  1. Rinse from the back of the fabric with cold running water
+  2. Soak 30 minutes in an enzyme (biological) detergent solution
+  3. Gently work in a drop of mild dish soap, rinse with cold water
+  (Skipped hydrogen peroxide: fragile fabric would weaken or tear)
+TIPS
+  - Do not wring or twist; roll in a towel to press out water
+  - Test stain treatments on a hidden seam first
+  - Treat stains BEFORE washing; check they are gone before drying
+WARNINGS
+  ! Fragile cloth: sew (tahia) holes and loose seams BEFORE washing
+----------------------------------------------
+
+  1. Get a care recommendation for a garment
+  2. Try a sample garment
+  3. Sort the sample garments into laundry loads
+  4. List known fabrics, stains and features
+  5. Washing machine or kusot? (all clothing types)
+  6. Compare one clothing type across all cloth qualities
+  7. Exit
+Choice > 
+Describe the garment (end every answer with a period).
+  Clothing types  : [tshirt,polo_shirt,uniform,pe_uniform,maong,shorts,blouse,dress,gown,barong,filipiniana,sweater,jacket,rain_jacket,blazer,bra,underwear,socks,swimsuit,baby_clothes,towel,bedsheet,blanket,leather_jacket]
+  Type other.  if the clothing is not in the list.
+Clothing >   Cloth quality   : [new,good,worn,fragile,low_grade]
+Quality  >   Fabrics example : [cotton-60, polyester-40].
+  Type default.  to use the typical fabric of this clothing.
+Fabrics  >   Colour          : white | light | bright | dark
+Colour   >   Soil level      : light | normal | heavy
+Soil     >   Stains example  : [coffee, grass].  or  [].
+Stains   >   Features (optional) from [knit,lined,embellished,waterproof,underwire,delicate_weave,swimwear,bulky], e.g. [knit]. or [].
+Features > 
+Prolog query: clothing_plan(maong, new, default, dark, heavy, [mud], [], Plan).
+----------------------------------------------
+CLOTHING     Maong / jeans  (fabric: [98% denim,2% spandex])
+QUALITY      New (bag-o pa)
+
+>>> Washing machine OK - normal cycle (Pwede sa washing machine)
+    because: Every fibre in the blend allows normal care
+
+WASH         Machine wash - normal cycle
+             because: Every fibre in the blend allows normal care
+HOW TO KUSOT Normal kusot is fine; a soft brush may be used on collar and underarms (Pwede kusoton og normal)
+             because: Sturdy fibres tolerate rubbing
+TEMPERATURE  30 C (cold)
+             because: Limited by: spandex fibre limit (30 C); dark colour limit (30 C); new cloth quality (30 C)
+DETERGENT    Colour-care detergent
+             because: Prevents fading of coloured fabric
+BLEACH       Oxygen (colour-safe) bleach only
+             because: Only colour-safe oxygen bleach: chlorine would damage the fibre or colour
+DRYING       Tumble dry - low heat
+             because: denim allows dryer setting: low
+IRONING      Iron - low heat
+             because: spandex limits the iron to: low
+LOAD GROUP   darks_wash_alone
+STAIN: mud (particulate)
+  Solid soil should be removed dry before wetting
+  1. Let the mud dry completely, then brush off loose soil
+  2. Rub liquid detergent into the mark and leave 10 minutes
+TIPS
+  - Wash maong inside out and alone for the first 2-3 washes - indigo dye bleeds
+  - Jeans do not need washing after every wear; air them out between washes
+  - Wash inside out to reduce fading and pilling
+  - Pre-soak 30 minutes before washing
+  - Test stain treatments on a hidden seam first
+  - Treat stains BEFORE washing; check they are gone before drying
+WARNINGS
+  ! Dye may bleed: wash ALONE for the first washes - ayaw isagol sa uban
+  ! New cotton/linen/rayon may shrink - wash cold and avoid a hot dryer
+----------------------------------------------
+
+  1. Get a care recommendation for a garment
+  2. Try a sample garment
+  3. Sort the sample garments into laundry loads
+  4. List known fabrics, stains and features
+  5. Washing machine or kusot? (all clothing types)
+  6. Compare one clothing type across all cloth qualities
+  7. Exit
+Choice > 
+Describe the garment (end every answer with a period).
+  Clothing types  : [tshirt,polo_shirt,uniform,pe_uniform,maong,shorts,blouse,dress,gown,barong,filipiniana,sweater,jacket,rain_jacket,blazer,bra,underwear,socks,swimsuit,baby_clothes,towel,bedsheet,blanket,leather_jacket]
+  Type other.  if the clothing is not in the list.
+Clothing >   Cloth quality   : [new,good,worn,fragile,low_grade]
+Quality  >   Fabrics example : [cotton-60, polyester-40].
+  Type default.  to use the typical fabric of this clothing.
+Fabrics  >   Colour          : white | light | bright | dark
+Colour   >   Soil level      : light | normal | heavy
+Soil     >   Stains example  : [coffee, grass].  or  [].
+Stains   >   Features (optional) from [knit,lined,embellished,waterproof,underwire,delicate_weave,swimwear,bulky], e.g. [knit]. or [].
+Features > 
+Prolog query: clothing_plan(spaceship, bago, default, white, normal, [], [], Plan).
+----------------------------------------------
+INVALID INPUT - no recommendation produced:
+  x Unknown clothing type: spaceship
+  x Unknown cloth quality: bago (use new, good, worn, fragile or low_grade)
+----------------------------------------------
+
+  1. Get a care recommendation for a garment
+  2. Try a sample garment
+  3. Sort the sample garments into laundry loads
+  4. List known fabrics, stains and features
+  5. Washing machine or kusot? (all clothing types)
+  6. Compare one clothing type across all cloth qualities
+  7. Exit
+Choice > Goodbye!
