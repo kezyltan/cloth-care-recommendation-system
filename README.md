@@ -4,6 +4,8 @@ An expert system written in **SWI-Prolog** that tells you how to safely clean a 
 
 > IT 405 – Logic Programming · Final Group Project · Southern Leyte State University – San Juan Campus
 
+
+Demo video: https://youtu.be/JtB1ezqLNzA
 ---
 
 ## Features
